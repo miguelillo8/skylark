@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Dova 1 Skylark — Checklist</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0D1B2A">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --blue: #1B3A5C;
+    --accent: #1F6FAE;
+    --light-blue: #D6E8F7;
+    --red: #C0392B;
+    --red-dark: #922B21;
+    --amber: #E67E22;
+    --green: #1E8449;
+    --gray: #BDC3C7;
+    --light-gray: #F4F6F8;
+    --white: #ffffff;
+    --text: #0D1B2A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; background: #0a0e14; color: var(--white); min-height: 100vh; }
+
+  /* ── NAV ── */
+  #topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--navy);
+    border-bottom: 2px solid var(--accent);
+    padding: 10px 14px 8px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  #topbar .title { font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--white); }
+  #topbar .subtitle { font-size: 10px; color: var(--gray); letter-spacing: 0.5px; }
+  #emerg-btn {
+    background: var(--red); color: white; border: none;
+    border-radius: 6px; padding: 7px 12px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.5px; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 0 10px rgba(192,57,43,0.5);
+    transition: all 0.15s;
+  }
+  #emerg-btn:active { transform: scale(0.95); }
+
+  /* ── TAB BAR ── */
+  #tabbar {
+    position: fixed; top: 64px; left: 0; right: 0; z-index: 99;
+    background: var(--navy);
+    display: flex; overflow-x: auto;
+    border-bottom: 1px solid #1a2a3a;
+    scrollbar-width: none;
+  }
+  #tabbar::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto; padding: 9px 14px; font-size: 11px; font-weight: 600;
+    color: var(--gray); cursor: pointer; border-bottom: 2px solid transparent;
+    white-space: nowrap; transition: all 0.15s; letter-spacing: 0.3px;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab.done { color: var(--green); }
+  .tab.done.active { border-bottom-color: var(--green); }
+
+  /* ── CONTENT ── */
+  #content { padding-top: 108px; padding-bottom: 100px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── SECTION ── */
+  .section { margin: 10px 10px 0; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+  .section-header {
+    padding: 11px 14px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+  }
+  .section-header.normal { background: var(--blue); }
+  .section-header.danger { background: var(--red-dark); }
+  .section-header .sec-title { display: flex; align-items: center; gap: 8px; }
+  .section-header .sec-icon { font-size: 14px; }
+  .section-progress { font-size: 10px; font-weight: 600; opacity: 0.85; white-space: nowrap; }
+
+  /* ── SUBSECTION ── */
+  .subsec-label {
+    background: #162030; padding: 7px 14px;
+    font-size: 10px; font-weight: 700; color: var(--accent);
+    letter-spacing: 0.5px; text-transform: uppercase;
+    border-left: 3px solid var(--accent);
+  }
+
+  /* ── CHECK ITEM ── */
+  .check-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; background: #111820;
+    border-bottom: 1px solid #1a2535;
+    cursor: pointer; transition: background 0.1s;
+    gap: 10px;
+  }
+  .check-item:active { background: #1a2840; }
+  .check-item.checked { background: #0d1f0f; }
+  .check-item.locked { opacity: 0.45; pointer-events: none; }
+
+  .check-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 0; }
+  .checkbox {
+    width: 24px; height: 24px; border-radius: 5px; border: 2px solid var(--gray);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; transition: all 0.15s; margin-top: 1px;
+  }
+  .check-item.checked .checkbox { background: var(--green); border-color: var(--green); }
+  .item-text { font-size: 13px; color: #cdd6e0; line-height: 1.35; }
+  .check-item.checked .item-text { color: #5a7a5a; text-decoration: line-through; }
+  .item-value {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    text-align: right; flex-shrink: 0; max-width: 38%;
+    line-height: 1.3;
+  }
+  .item-value.red { color: var(--red); }
+
+  /* ── NOTE / WARNING ── */
+  .note-block {
+    background: #0d1520; border-left: 3px solid var(--accent);
+    padding: 9px 14px; font-size: 11px; color: #8ab4d0; line-height: 1.5;
+  }
+  .warn-block {
+    background: #1a0d0d; border: 1px solid var(--red);
+    margin: 0; padding: 10px 14px;
+    font-size: 12px; font-weight: 700; color: #e87b72;
+    text-align: center; line-height: 1.4;
+  }
+
+  /* ── PROGRESS BAR ── */
+  #progress-bar-wrap {
+    position: fixed; bottom: 56px; left: 0; right: 0; z-index: 98;
+    height: 4px; background: #1a2535;
+  }
+  #progress-bar { height: 4px; background: var(--accent); transition: width 0.3s; width: 0%; }
+
+  /* ── BOTTOM BAR ── */
+  #bottombar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 99;
+    background: var(--navy); border-top: 1px solid #1a2a3a;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 16px; height: 56px; gap: 10px;
+  }
+  #total-progress { font-size: 11px; color: var(--gray); }
+  #total-progress span { color: var(--white); font-weight: 700; }
+  #reset-btn {
+    background: #1a2a3a; color: var(--gray); border: 1px solid #2a3a4a;
+    border-radius: 7px; padding: 8px 14px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  #reset-btn:active { background: #223; }
+  #next-btn {
+    background: var(--accent); color: white; border: none;
+    border-radius: 7px; padding: 8px 16px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  #next-btn:active { transform: scale(0.96); }
+  #next-btn:disabled { background: #1a2535; color: var(--gray); }
+
+  /* ── EMERGENCY OVERLAY ── */
+  #emerg-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: #0a0005; overflow-y: auto; padding-bottom: 30px;
+  }
+  #emerg-overlay.show { display: block; }
+  #emerg-topbar {
+    background: var(--red-dark); padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 10; border-bottom: 2px solid var(--red);
+  }
+  #emerg-topbar .e-title { font-size: 14px; font-weight: 800; letter-spacing: 1px; }
+  #close-emerg {
+    background: rgba(255,255,255,0.15); border: none; color: white;
+    border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .emerg-section { margin: 10px 10px 0; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 12px rgba(192,57,43,0.3); }
+  #reset-emerg-btn {
+    display: block; margin: 16px auto 0; background: #1a0d0d; color: var(--gray);
+    border: 1px solid #3a1a1a; border-radius: 7px; padding: 10px 24px;
+    font-size: 12px; cursor: pointer;
+  }
+
+  /* ── COMPLETE BANNER ── */
+  .complete-banner {
+    margin: 12px 10px; border-radius: 10px; background: #0d2010;
+    border: 1px solid var(--green); padding: 16px; text-align: center; display: none;
+  }
+  .complete-banner.show { display: block; }
+  .complete-banner .icon { font-size: 32px; }
+  .complete-banner p { font-size: 13px; color: #6ec68a; margin-top: 6px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div>
+    <div class="title">DOVA 1 SKYLARK</div>
+    <div class="subtitle">CHECKLIST DE OPERACIÓN</div>
+  </div>
+  <button id="emerg-btn" onclick="showEmerg()">⚠ EMERGENCIA</button>
+</div>
+
+<!-- TAB BAR -->
+<div id="tabbar">
+  <div class="tab active" onclick="showPage(0)">Prevuelo</div>
+  <div class="tab" onclick="showPage(1)">Pre-arranque</div>
+  <div class="tab" onclick="showPage(2)">Arranque</div>
+  <div class="tab" onclick="showPage(3)">Post-arranque</div>
+  <div class="tab" onclick="showPage(4)">Motor</div>
+  <div class="tab" onclick="showPage(5)">Despegue</div>
+  <div class="tab" onclick="showPage(6)">Aterrizaje</div>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+<!-- PAGE 0: CHEQUEO PREVUELO -->
+<div class="page active" id="page-0">
+  <div class="section">
+    <div class="section-header normal">
+      <div class="sec-title"><span class="sec-icon">✈</span> Chequeo Prevuelo</div>
+      <div class="section-progress" id="sp-0"></div>
+    </div>
+    <div class="subsec-label">a) Cabina</div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Master ON — chequear cantidad de combustible</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Master, Encendidos y cualquier otro interruptor</div></div><div class="item-value">APAGADOS</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequeo del interior, sujetar o quitar objetos sueltos</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Flaps</div></div><div class="item-value">ABAJO</div></div>
+
+    <div class="subsec-label">b) Espacio del motor (2, 3, 4)</div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Quitar capot superior — chequear estado general del motor</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Comprobar sujeciones, tuberías, instalación eléctrica, etc.</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequear cantidad de aceite</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Comprobar la hélice (cono, tornillos, melladuras, etc.)</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Poner el capot</div></div></div>
+
+    <div class="subsec-label">c) Tren de aterrizaje (2, 4, 8, 15)</div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequear presión, estado y fijación de cada rueda</div></div></div>
+
+    <div class="subsec-label">d) Alas (5, 18)</div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequeo visual de bordes de ataque y de fuga</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequeo visual de tanques de combustible — verificar nivel</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequear estado del tubo de pitot (ala izquierda)</div></div></div>
+
+    <div class="subsec-label">e) Alerones (6, 17) y Flaps (7, 16)</div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequeo visual de alerones, comprobar movimiento</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequear estado de las bisagras</div></div></div>
+
+    <div class="subsec-label">f) Fuselaje (9, 14)</div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequeo visual — existencia de daños</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequear estado de las antenas</div></div></div>
+
+    <div class="subsec-label">i) Estabilizador Horizontal (11, 12)</div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequeo visual de la estructura</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequear la conexión del timón de profundidad</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequear bisagras del timón de profundidad y compensador</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Comprobar movimiento de ambas superficies</div></div></div>
+
+    <div class="subsec-label">k) Estabilizador Vertical (10, 13)</div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequeo visual de la estructura</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequear ejes del timón de dirección</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Comprobar el estado de los cables</div></div></div>
+  </div>
+  <div class="complete-banner" id="done-0"><div class="icon">✅</div><p>Chequeo Prevuelo completado</p></div>
+</div>
+
+<!-- PAGE 1: ANTES DE PONER EN MARCHA -->
+<div class="page" id="page-1">
+  <div class="section">
+    <div class="section-header normal">
+      <div class="sec-title"><span class="sec-icon">🔧</span> Antes de Poner en Marcha</div>
+      <div class="section-progress" id="sp-1"></div>
+    </div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Ajustar la posición de los asientos</div></div><div class="item-value">AJUSTADOS</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Cúpula</div></div><div class="item-value">CERRADA Y BLOQUEADA</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Cinturones</div></div><div class="item-value">AJUSTADOS</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Mandos</div></div><div class="item-value">LIBRES</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Flaps</div></div><div class="item-value">COMPROBAR — ARRIBA</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Compensador</div></div><div class="item-value">COMPROBAR — NEUTRAL</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Frenos</div></div><div class="item-value">COMPROBAR</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Master</div></div><div class="item-value">ON</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Instrumentos</div></div><div class="item-value">CHEQUEAR</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Breakers</div></div><div class="item-value">COMPROBAR</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Llave de combustible</div></div><div class="item-value">DEPÓSITO MÁS VACÍO</div></div>
+  </div>
+  <div class="complete-banner" id="done-1"><div class="icon">✅</div><p>Pre-arranque completado</p></div>
+</div>
+
+<!-- PAGE 2: PUESTA EN MARCHA -->
+<div class="page" id="page-2">
+  <div class="section">
+    <div class="section-header normal">
+      <div class="sec-title"><span class="sec-icon">🔑</span> Puesta en Marcha</div>
+      <div class="section-progress" id="sp-2"></div>
+    </div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Gases</div></div><div class="item-value">ATRÁS</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Selector de combustible</div></div><div class="item-value">MÁS VACÍO</div></div>
+
+    <div class="subsec-label">a) Arranque en frío</div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Estarter (temp. &lt; 20 °C)</div></div><div class="item-value">PONER</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Bomba de combustible — ON 10 seg y después</div></div><div class="item-value">OFF</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Gases</div></div><div class="item-value">TODO ATRÁS</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Master</div></div><div class="item-value">ON</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Encendidos — Ambos, Accionar (máx. 20 seg)</div></div><div class="item-value">AMBOS</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Tacómetro</div></div><div class="item-value">1000 rpm</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Estarter</div></div><div class="item-value">QUITAR</div></div>
+    <div class="note-block">⚠ Si la presión de aceite no sube en 5 segundos, cortar los encendidos.<br><br>Si no arranca esperar 1 minuto antes de volver a intentarlo.</div>
+
+    <div class="subsec-label">b) Arranque en caliente</div>
+    <div class="note-block">Mismo procedimiento que en frío SIN estarter y con los gases ligeramente adelantados (½ vuelta al mando).</div>
+  </div>
+  <div class="complete-banner" id="done-2"><div class="icon">✅</div><p>Arranque completado</p></div>
+</div>
+
+<!-- PAGE 3: DESPUÉS DE PONER EN MARCHA -->
+<div class="page" id="page-3">
+  <div class="section">
+    <div class="section-header normal">
+      <div class="sec-title"><span class="sec-icon">🌡</span> Después de Poner en Marcha</div>
+      <div class="section-progress" id="sp-3"></div>
+    </div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Calentar el motor</div></div><div class="item-value">1000 – 1200 rpm</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Instrumentos</div></div><div class="item-value">ENCENDER</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Iluminación</div></div><div class="item-value">COMO PROCEDA</div></div>
+    <div class="warn-block">⚠ No aplicar toda la potencia hasta que el aceite alcance 50 °C</div>
+    <div class="warn-block">⚠ No aplicar toda la potencia hasta que la CHT alcance 100 °C</div>
+    <div class="warn-block">⚠ No permitir que la CHT sobrepase los 150 °C</div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Comprobar frenos</div></div></div>
+  </div>
+  <div class="complete-banner" id="done-3"><div class="icon">✅</div><p>Post-arranque completado</p></div>
+</div>
+
+<!-- PAGE 4: PRUEBAS DE MOTOR -->
+<div class="page" id="page-4">
+  <div class="section">
+    <div class="section-header normal">
+      <div class="sec-title"><span class="sec-icon">⚙️</span> Pruebas de Motor</div>
+      <div class="section-progress" id="sp-4"></div>
+    </div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Depósito de combustible</div></div><div class="item-value">MÁS LLENO</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Chequear los dos encendidos a 2000 rpm (caída máx. con un solo encendido)</div></div><div class="item-value">100 rpm</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Comprobar la calefacción del carburador</div></div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Comprobar estabilidad del ralentí</div></div></div>
+  </div>
+  <div class="complete-banner" id="done-4"><div class="icon">✅</div><p>Pruebas de motor completadas</p></div>
+</div>
+
+<!-- PAGE 5: ANTES DE DESPEGAR + DESPEGUE -->
+<div class="page" id="page-5">
+  <div class="section">
+    <div class="section-header normal">
+      <div class="sec-title"><span class="sec-icon">🛫</span> Antes de Despegar</div>
+      <div class="section-progress" id="sp-5"></div>
+    </div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Asientos y Cinturones</div></div><div class="item-value">AJUSTADOS</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Cúpula</div></div><div class="item-value">CERRADA</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Compensador</div></div><div class="item-value">NEUTRO</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Flaps</div></div><div class="item-value">UN PUNTO</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Encendidos</div></div><div class="item-value">AMBOS</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Calefacción carburador</div></div><div class="item-value">QUITAR</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Depósito de combustible</div></div><div class="item-value">MÁS LLENO</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Bomba combustible</div></div><div class="item-value">PONER</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Parámetros de motor</div></div><div class="item-value">EN VERDE</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Instrumentos</div></div><div class="item-value">AJUSTAR</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Luces</div></div><div class="item-value">COMO SE REQUIERA</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Transpondedor</div></div><div class="item-value">COMO SE REQUIERA</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Frenos</div></div><div class="item-value">QUITAR</div></div>
+    <div class="note-block">Una vez en pista, comprobar la brújula.</div>
+  </div>
+  <div style="height:10px"></div>
+  <div class="section">
+    <div class="section-header normal">
+      <div class="sec-title"><span class="sec-icon">🚀</span> Despegue</div>
+    </div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Rotación</div></div><div class="item-value">50 mph</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Acelerar para</div></div><div class="item-value">70 mph</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">A los 300 pies — Flaps arriba; Bomba eléctrica</div></div><div class="item-value">OFF</div></div>
+  </div>
+  <div class="complete-banner" id="done-5"><div class="icon">✅</div><p>Despegue completado</p></div>
+</div>
+
+<!-- PAGE 6: ATERRIZAJE -->
+<div class="page" id="page-6">
+  <div class="section">
+    <div class="section-header normal">
+      <div class="sec-title"><span class="sec-icon">🛬</span> Preaterrizaje</div>
+      <div class="section-progress" id="sp-6"></div>
+    </div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Calefacción carburador</div></div><div class="item-value">COMO SE REQUIERA</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Bomba</div></div><div class="item-value">ON</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Velocidad indicada</div></div><div class="item-value">75 mph</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Flaps</div></div><div class="item-value">10°</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Luces</div></div><div class="item-value">A LA DEMANDA</div></div>
+  </div>
+  <div style="height:10px"></div>
+  <div class="section">
+    <div class="section-header normal">
+      <div class="sec-title"><span class="sec-icon">✈</span> Después del Aterrizaje</div>
+    </div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Bomba</div></div><div class="item-value">OFF</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Flaps</div></div><div class="item-value">ARRIBA</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Calefacción carburador</div></div><div class="item-value">QUITADA</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Luces</div></div><div class="item-value">A LA DEMANDA</div></div>
+  </div>
+  <div style="height:10px"></div>
+  <div class="section">
+    <div class="section-header normal">
+      <div class="sec-title"><span class="sec-icon">🔴</span> Parada de Motor</div>
+    </div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Frenos</div></div><div class="item-value">COMO SE REQUIERA</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Equipos</div></div><div class="item-value">OFF</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Luces</div></div><div class="item-value">OFF</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Encendidos</div></div><div class="item-value">OFF</div></div>
+    <div class="check-item" onclick="toggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Master</div></div><div class="item-value">OFF</div></div>
+  </div>
+  <div class="complete-banner" id="done-6"><div class="icon">✅</div><p>¡Vuelo completado!</p></div>
+</div>
+
+</div><!-- /content -->
+
+<!-- PROGRESS -->
+<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+
+<!-- BOTTOM BAR -->
+<div id="bottombar">
+  <div id="total-progress">Completado: <span id="prog-text">0 / 0</span></div>
+  <button id="reset-btn" onclick="resetPage()">↺ Reset</button>
+  <button id="next-btn" onclick="nextPage()">Siguiente →</button>
+</div>
+
+<!-- EMERGENCY OVERLAY -->
+<div id="emerg-overlay">
+  <div id="emerg-topbar">
+    <div class="e-title">⚠ EMERGENCIA</div>
+    <button id="close-emerg" onclick="hideEmerg()">✕ Cerrar</button>
+  </div>
+
+  <!-- 1 -->
+  <div class="emerg-section">
+    <div class="section-header danger"><div class="sec-title">1.- Fallo de Arranque en Vuelo</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Velocidad</div></div><div class="item-value red">55 – 60 mph</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Aterrizar en una pista o en un lugar apropiado</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Magnetos</div></div><div class="item-value red">OFF</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Cerrar combustible</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Master</div></div><div class="item-value red">OFF</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Ajustar los cinturones de seguridad</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Utilizar los flaps si son necesarios</div></div></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="emerg-section" style="margin-top:10px">
+    <div class="section-header danger"><div class="sec-title">2.- Aterrizaje de Emergencia</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Velocidad</div></div><div class="item-value red">55 – 60 mph</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Escoger un lugar adecuado para aterrizar</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Magnetos</div></div><div class="item-value red">OFF</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Cerrar combustible</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Master</div></div><div class="item-value red">OFF</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Ajustar los cinturones de seguridad</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Utilizar los flaps si son necesarios</div></div></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="emerg-section" style="margin-top:10px">
+    <div class="section-header danger"><div class="sec-title">3.- Fallo de Motor en Vuelo</div></div>
+    <div class="note-block" style="background:#1a0505">Altura insuficiente para arrancar el motor:</div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Velocidad</div></div><div class="item-value red">55 – 60 mph</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Escoger un lugar adecuado para aterrizar</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Magnetos</div></div><div class="item-value red">OFF</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Cerrar combustible</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Master</div></div><div class="item-value red">OFF</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Ajustar los cinturones de seguridad</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Utilizar los flaps si son necesarios</div></div></div>
+  </div>
+
+  <!-- 6 -->
+  <div class="emerg-section" style="margin-top:10px">
+    <div class="section-header danger"><div class="sec-title">6.- Fuego en Tierra con Motor Arrancado</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Cerrar combustible</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Frenar el avión</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Poner potencia máxima</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Calefacción</div></div><div class="item-value red">QUITAR</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Master</div></div><div class="item-value red">OFF</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Quitar encendidos cuando se acabe el combustible y se pare el motor</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Evacuar el avión y apagar el fuego (si es posible)</div></div></div>
+  </div>
+
+  <!-- 7 -->
+  <div class="emerg-section" style="margin-top:10px">
+    <div class="section-header danger"><div class="sec-title">7.- Fuego en Vuelo</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Cerrar combustible</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Poner potencia máxima</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Calefacción</div></div><div class="item-value red">QUITAR</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Master</div></div><div class="item-value red">OFF</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Quitar encendidos cuando se acabe el combustible y se pare el motor</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Velocidad</div></div><div class="item-value red">55 – 60 mph</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Si el fuego continúa, haga un resbale; si continúa, aumente la velocidad (si es seguro)</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Haga un aterrizaje de emergencia</div></div></div>
+    <div class="warn-block">TRAS APAGAR EL FUEGO NO INTENTE ARRANCAR EL MOTOR</div>
+    <div class="note-block" style="background:#1a0505">El tiempo para consumir la gasolina del carburador es de unos 30 segundos.</div>
+  </div>
+
+  <!-- 8 -->
+  <div class="emerg-section" style="margin-top:10px">
+    <div class="section-header danger"><div class="sec-title">8.- Engelamiento del Carburador</div></div>
+    <div class="note-block" style="background:#1a0505">Reducir potencia y conectar calefacción del carburador (el motor puede pararse).</div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Velocidad</div></div><div class="item-value red">70 – 75 mph</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Potencia a ralentí o al mínimo para la condición de vuelo</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Abandonar la zona de engelamiento (cambiando altitud)</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Después de 1 o 2 minutos, incrementar la potencia a potencia de crucero</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Si el motor no funciona correctamente, aterrizar en el aeródromo más cercano o lugar seguro</div></div></div>
+  </div>
+
+  <!-- 9 -->
+  <div class="emerg-section" style="margin-top:10px; margin-bottom:10px">
+    <div class="section-header danger"><div class="sec-title">9.- Vibraciones en el Motor o Hélice</div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Cambiar el régimen del motor al de menos vibraciones</div></div></div>
+    <div class="check-item" onclick="etoggle(this)"><div class="check-left"><div class="checkbox"></div><div class="item-text">Aterrizar de emergencia en el aeródromo más próximo</div></div></div>
+    <div class="warn-block">Si las vibraciones aumentan, aterrizar de emergencia en el lugar seguro más próximo</div>
+  </div>
+
+  <button id="reset-emerg-btn" onclick="resetEmerg()">↺ Resetear emergencias</button>
+  <div style="height:20px"></div>
+</div>
+
+<script>
+const PAGES = 7;
+let currentPage = 0;
+
+function getAllItems(page) {
+  return document.querySelectorAll(`#page-${page} .check-item[onclick="toggle(this)"]`);
+}
+function getCheckedItems(page) {
+  return document.querySelectorAll(`#page-${page} .check-item.checked`);
+}
+
+function toggle(el) {
+  el.classList.toggle('checked');
+  const cb = el.querySelector('.checkbox');
+  cb.textContent = el.classList.contains('checked') ? '✓' : '';
+  updatePage();
+}
+function etoggle(el) {
+  el.classList.toggle('checked');
+  const cb = el.querySelector('.checkbox');
+  cb.textContent = el.classList.contains('checked') ? '✓' : '';
+}
+
+function updatePage() {
+  let totalAll = 0, totalChecked = 0;
+  for (let p = 0; p < PAGES; p++) {
+    const all = getAllItems(p).length;
+    const checked = getCheckedItems(p).length;
+    totalAll += all;
+    totalChecked += checked;
+    const sp = document.getElementById('sp-' + p);
+    if (sp) sp.textContent = checked + ' / ' + all;
+    const tab = document.querySelectorAll('.tab')[p];
+    if (tab) {
+      tab.classList.toggle('done', checked === all && all > 0);
+    }
+    const banner = document.getElementById('done-' + p);
+    if (banner) banner.classList.toggle('show', checked === all && all > 0);
+  }
+  document.getElementById('prog-text').textContent = totalChecked + ' / ' + totalAll;
+  const pct = totalAll > 0 ? (totalChecked / totalAll * 100) : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  // next btn
+  const nextBtn = document.getElementById('next-btn');
+  if (currentPage >= PAGES - 1) {
+    nextBtn.textContent = '✓ Fin';
+    nextBtn.disabled = false;
+  } else {
+    nextBtn.textContent = 'Siguiente →';
+    nextBtn.disabled = false;
+  }
+}
+
+function showPage(idx) {
+  document.querySelectorAll('.page').forEach((p, i) => p.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  currentPage = idx;
+  updatePage();
+  window.scrollTo(0, 0);
+}
+
+function nextPage() {
+  if (currentPage < PAGES - 1) {
+    showPage(currentPage + 1);
+    // scroll tab into view
+    const tabs = document.querySelectorAll('.tab');
+    tabs[currentPage].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+}
+
+function resetPage() {
+  const items = getAllItems(currentPage);
+  items.forEach(el => {
+    el.classList.remove('checked');
+    el.querySelector('.checkbox').textContent = '';
+  });
+  updatePage();
+}
+
+function showEmerg() {
+  document.getElementById('emerg-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function hideEmerg() {
+  document.getElementById('emerg-overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+function resetEmerg() {
+  document.querySelectorAll('#emerg-overlay .check-item').forEach(el => {
+    el.classList.remove('checked');
+    el.querySelector('.checkbox').textContent = '';
+  });
+}
+
+// init
+updatePage();
+
+// Register service worker for PWA offline support
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js');
+  });
+}
+</script>
+</body>
+</html>
